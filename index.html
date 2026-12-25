@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PDC Career v6</title>
+  <style>
+    :root{--bg:#0d1015;--card:#171b24;--card2:#212734;--text:#f3f5f8;--muted:#9aa5b8;--ok:#2ecc71;--no:#e74c3c;--gold:#f1c40f;--b:#2d3546}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:#090b0f;border-bottom:1px solid var(--b);padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+    .brand{font-weight:800}.brand span{color:var(--ok)}nav{display:flex;flex-wrap:wrap;gap:6px}
+    button{background:var(--card2);color:var(--text);border:1px solid var(--b);border-radius:8px;padding:8px 11px;cursor:pointer;font-size:.9rem}
+    button.active,button.primary{background:var(--ok);color:#06120b;border-color:var(--ok);font-weight:700}
+    button.danger{background:#471919;border-color:var(--no);color:#ffb4ad}button.gold{background:#3d310e;border-color:var(--gold);color:#ffe484}
+    main{max-width:1120px;margin:0 auto;padding:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:14px}.muted{color:var(--muted);font-size:.86rem}
+    .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.76rem;font-weight:700;background:var(--card2)}
+    .ok{background:#153b27;color:var(--ok)}.no{background:#471919;color:#ff948a}.gold{background:#3d310e;color:var(--gold)}
+    .big{font-size:2.7rem;font-weight:800;margin:4px 0}table{width:100%;border-collapse:collapse;font-size:.85rem}
+    th,td{text-align:left;padding:6px;border-bottom:1px solid var(--b)}tr.me{background:rgba(46,204,113,.15);font-weight:700}
+    tr.cut td{border-bottom:2px dashed var(--no)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+    input,select{background:#0e1117;color:var(--text);border:1px solid var(--b);border-radius:7px;padding:8px 10px;font-size:.95rem}
+    .hidden{display:none!important}.log{background:#0e1117;border:1px solid var(--b);border-radius:8px;padding:10px;margin-top:10px;font-size:.88rem}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.st{background:#10141c;padding:9px;border-radius:8px}.st strong{display:block;font-size:1.2rem}
+    .err{background:#3a1212;border:1px solid var(--no);color:#ffd2ce;padding:10px;border-radius:8px;margin:12px 14px;display:none}
+  </style>
+</head>
+<body>
+  <div id="errBox" class="err"></div>
+  <header>
+    <div class="brand">PDC <span>CAREER</span> v6</div>
+    <nav id="tabs">
+      <button data-tab="career" class="active">Carieră</button>
+      <button data-tab="players">Jucători & Level</button>
+      <button data-tab="match">Meci Live</button>
+      <button data-tab="backup">Backup</button>
+    </nav>
+  </header>
+  <main>
+    <section id="tab-career">
+      <div class="grid">
+        <div class="card">
+          <div class="muted">Profil</div><h2 id="pName" style="margin:4px 0 8px">Tu</h2>
+          <div class="row" style="margin-top:0"><span id="pCard" class="badge no">Fără Card</span><span id="pSeason" class="badge">Sezon 2026</span><span id="pForm" class="badge gold">Formă 0</span></div>
+          <div class="stats">
+            <div class="st"><span class="muted">Loc OoM</span><strong id="sRank">-</strong></div>
+            <div class="st"><span class="muted">OoM 2 ani</span><strong id="sOom">£0</strong></div>
+            <div class="st"><span class="muted">ProTour YTD</span><strong id="sPt">£0</strong></div>
+            <div class="st"><span class="muted">Avg / vizită</span><strong id="sAvg">0.00</strong></div>
+          </div>
+          <div class="row">
+            <label class="muted">Legs: <select id="legTarget" onchange="save()"><option value="3">FT3</option><option value="5" selected>FT5</option><option value="6">FT6</option></select></label>
+            <label class="muted">Mondiale: <select id="setTarget" onchange="save()"><option value="3" selected>FT3 sets</option><option value="5">FT5 sets</option><option value="7">FT7 sets</option></select></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="muted">Următorul Turneu</div><h2 id="evTitle" style="margin:6px 0">-</h2><p id="evInfo" class="muted">-</p>
+          <div id="evActions" class="row"></div><div id="cLog" class="log">Pregătit.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between;margin-top:0">
+          <h3 style="margin:0">Calendar PDC Complet</h3>
+          <select id="evFilter" onchange="renderCareer()"><option value="all">Toate</option><option value="MAJOR">Majors & Worlds</option><option value="ET">European Tour</option><option value="PC">Players Championships</option><option value="WS">World Series & PL</option></select>
+        </div>
+        <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Turneu</th><th>Categorie</th><th>Cerință</th><th>Status</th><th>Acțiune</th></tr></thead><tbody id="calBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="tab-players" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-top:0">
+          <h3 style="margin:0">Toți Jucătorii (<span id="pCount">0</span>)</h3>
+          <div class="row" style="margin-top:0">
+            <input id="searchP" placeholder="Caută..." oninput="renderPlayers()" style="width:130px" />
+            <select id="tierFilter" onchange="renderPlayers()"><option value="all">Toate Level-urile</option><option value="S">S-Tier</option><option value="A">A-Tier</option><option value="B">B-Tier</option><option value="C">C-Tier</option><option value="Q">Q-School</option></select>
+          </div>
+        </div>
+        <p class="muted">Linia roșie = Top 64. Formă: ▲ în formă, ▼ în cădere.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Jucător</th><th>Level</th><th>Avg</th><th>Formă</th><th>OoM</th></tr></thead><tbody id="playersBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="tab-match" class="hidden">
+      <div id="noMatch" class="card"><h3>Niciun meci activ</h3><p class="muted">Alege un turneu din Carieră.</p></div>
+      <div id="liveMatch" class="hidden">
+        <div id="bullCard" class="card" style="border-color:var(--gold);margin-bottom:12px">
+          <strong>Bull-up</strong><p class="muted">Cine începe leg-ul 1?</p>
+          <div class="row"><button class="primary" onclick="setBull('p')">Eu</button><button onclick="setBull('b')">Adversar</button><button class="gold" onclick="setBull('auto')">Auto</button></div>
+        </div>
+        <div class="grid" style="margin-bottom:12px">
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-top:0"><span>TU <span id="dotP" style="color:var(--gold)">●</span></span><div><span id="setsP" class="badge gold hidden">S:0</span> <span id="legsP" class="badge ok">L:0</span></div></div>
+            <div id="scoreP" class="big">501</div><div id="hintP" class="muted">Checkout: -</div>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-top:0"><span id="nameB">BOT <span id="dotB" style="color:var(--gold)"></span></span><div><span id="setsB" class="badge gold hidden">S:0</span> <span id="legsB" class="badge">L:0</span></div></div>
+            <div id="scoreB" class="big">501</div><div id="infoB" class="muted">Level: -</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="muted" id="mMeta">-</div>
+          <div class="row">
+            <input id="manualPts" type="number" min="0" max="180" placeholder="Puncte (0-180)" style="width:155px" onkeydown="if(event.key==='Enter')submitManual()" />
+            <label class="muted"><input id="manualDbl" type="checkbox" checked /> Dublu</label>
+            <button class="primary" onclick="submitManual()">Notează</button>
+            <button class="gold" onclick="closeLegNow()">Închide leg-ul</button>
+            <button class="danger" onclick="submitBust()">Bust / 0</button>
+            <button onclick="undoVisit()">Undo</button>
+            <button class="danger" onclick="forfeit()">Abandon</button>
+          </div>
+          <div class="row">
+            <button onclick="quickVisit(180)">180</button><button onclick="quickVisit(140)">140</button><button onclick="quickVisit(100)">100</button>
+            <button onclick="quickVisit(85)">85</button><button onclick="quickVisit(60)">60</button><button onclick="quickVisit(45)">45</button><button onclick="quickVisit(26)">26</button>
+          </div>
+          <div id="mLog" class="log">Introdu punctele rundei.</div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <h3>Profil & Backup</h3>
+        <div class="row"><input id="inName" placeholder="Nume" /><select id="inReg"><option value="EU">EU</option><option value="UK">UK</option></select><button class="primary" onclick="saveProfile()">Salvează</button></div>
+        <div class="stats"><div class="st"><span class="muted">180-uri</span><strong id="s180">0</strong></div><div class="st"><span class="muted">Închideri</span><strong id="sFin">0</strong></div></div>
+        <div class="row"><button onclick="exportJson()">Export JSON</button><label class="badge" style="cursor:pointer">Import JSON<input type="file" accept=".json" onchange="importJson(event)" class="hidden" /></label><button class="danger" onclick="resetAll()">Reset</button></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    window.onerror=(msg,src,line)=>{const b=document.getElementById("errBox");b.style.display="block";b.textContent="Eroare JS ("+line+"): "+msg};
+    const KEY="pdc_career_v6",BOGEY=new Set([169,168,166,165,163,162,159]);
+    const CO={170:"T20 T20 Bull",167:"T20 T19 Bull",164:"T20 T18 Bull",161:"T20 T17 Bull",160:"T20 T20 D20",120:"T20 20 D20",100:"T20 D20",80:"T20 D10",60:"20 D20",50:"Bull",40:"D20",36:"D18",32:"D16",24:"D12",16:"D8",8:"D4",4:"D2",2:"D1"};
+    const TOUR_100=["Luke Littler","Gian van Veen","Gerwyn Price","Luke Humphries","Jonny Clayton","Ross Smith","James Wade","Martin Schindler","Wessel Nijman","Nathan Aspinall","Ryan Searle","Danny Noppert","Josh Rock","Stephen Bunting","Gary Anderson","Kevin Doets","Jermaine Wattimena","Michael van Gerwen","Krzysztof Ratajski","Luke Woodhouse","Chris Dobey","Damon Heta","Rob Cross","Dirk van Duijvenbode","Niels Zonneveld","Cameron Menzies","Andrew Gilding","Ryan Joyce","Niko Springer","William O'Connor","Dave Chisnall","Daryl Gurney","Joe Cullen","Justin Hood","Karel Sedlacek","Michael Smith","Mike De Decker","Ricardo Pietreczko","Sebastian Bialecki","Gabriel Clemens","Kim Huybrechts","Jeffrey de Graaf","Raymond van Barneveld","Peter Wright","James Hurrell","Bradley Brooks","Callan Rydz","Ricky Evans","Scott Williams","Alan Soutar","Mickey Mansell","Mensur Suljovic","Brendan Dolan","Madars Razma","Ritchie Edhouse","Keane Barry","Connor Scutt","Max Hopp","Richard Veenstra","Cam Crabtree","Lukas Wenig","Maik Kuivenhoven","Ian White","Beau Greaves","Cristo Reyes","Rob Owen","Tommy Morris","Wesley Plaisier","Adam Lipscombe","Dominik Grullich","Cor Dekker","Andy Boulton","Tavis Dudeney","Oskar Lukasiak","Darryl Pilgrim","Tom Bissell","Christian Kist","Leon Weber","Dennie Olde Kalter","Jim Long","Thomas Lovely","Marvin van Velzen","Viktor Tingstrom","Adam Warner","Greg Ritchie","Adam Paxton","Maximilian Czerwinski","Tytus Kanik","Stefaan Henderyck","Rusty-Jake Rodriguez","Pero Ljubic","Stefan Bellmont","Mervyn King","Lisa Ashton","Fallon Sherrock","Boris Krcmar","Adam Gawlas","Arno Merk","Patrik Kovacs","Paolo Nebrida"];
+    const EXTRA_28=["Jurjen van der Velde","Dom Taylor","Steve Beaton","Vincent van der Voort","Adrian Lewis","Simon Whitlock","John Henderson","Martijn Kleermaker","Rowby-John Rodriguez","Jose de Sousa","Darren Webster","Steve Lennon","Jamie Hughes","Keegan Brown","Ryan Meikle","Matt Campbell","George Killington","Graham Usher","Andy Baetens","Berry van Peer","Jules van Dongen","Owen Roelofs","Ron Meulenkamp","Lewy Williams","Dylan Slevin","Nathan Rafferty","Callan Lowe","Rhys Griffin"];
+    const QF=["Liam","Callum","Declan","Jack","Harry","Oliver","Charlie","Sam","Ben","Tom","Daniel","Luke","Lukas","Jan","Max","Leon","Milan","Filip","Tibor","Matej","Bram","Thijs","Sander","Ruben","Daan","Noah","Finn","Owen","Connor","Rory","Sean","Eamon","Gavin","Craig","Dean","Ross","Scott","Paul","Mark","David","Chris","Alex","Adrian","Martin","Stefan","Tobias","Jonas","Niklas","Fabian","Marcel"];
+    const QL=["Smith","Jones","Taylor","Brown","Williams","Wilson","Davies","Evans","Thomas","Johnson","Roberts","Walker","Wright","Thompson","White","Hughes","Edwards","Green","Hall","Lewis","Harris","Clarke","Patel","Jackson","Wood","Turner","Martin","Cooper","Hill","Ward","Moore","Clark","Lee","King","Baker","Harrison","Morgan","Allen","James","Scott","Murphy","Kelly","Byrne","Walsh","Ryan","Novak","Kovac","Horvat","Kramer","Weber"];
+    const ALL_NAMES=[...TOUR_100,...EXTRA_28,...Array.from({length:128},(_,i)=>`${QF[i%QF.length]} ${QL[(i*7)%QL.length]} (${i<64?"UK":"EU"})`)];
+    function tierFromAvg(avg,hasCard){if(!hasCard)return"Q";if(avg>=98)return"S";if(avg>=90)return"A";if(avg>=82)return"B";return"C"}
+    let state=load()||initState(),match=null;
+    function makePlayers(){return ALL_NAMES.map((name,i)=>{const hasCard=i<128,avg=hasCard?Math.max(70,Math.round(103-i*.23)):Math.max(58,Math.round(78-(i-128)*.13)),oom=hasCard?Math.max(2500,Math.round(7e5*Math.pow(.952,i))):0;return{id:"p_"+i,name,hasCard,avg,form:Math.round((Math.random()*2-1)*6),oom,pt:hasCard?Math.round(oom*.24):0,isMe:false}})}
+    function makeCal(){
+      const base=[{id:"qschool",name:"PDC Q-School Final Stage",cat:"QSCHOOL",req:"Fără Card",prize:0,rounds:["T32","T16","QF","SF","Finală"]},{id:"masters",name:"Winmau World Masters",cat:"MAJOR",req:"Tour Card",prize:100000,rounds:["R1","T16","QF","SF","Finală"]},{id:"pl",name:"Premier League Darts",cat:"WS",req:"Invitație / Top",prize:275000,rounds:["SF","Finală"]},{id:"ukopen",name:"UK Open",cat:"MAJOR",req:"Tour Card",prize:110000,rounds:["R4","T16","QF","SF","Finală"]},{id:"worldcup",name:"World Cup of Darts",cat:"WS",req:"Top 64 / Card",prize:80000,rounds:["R2","QF","SF","Finală"]},{id:"matchplay",name:"World Matchplay",cat:"MAJOR",req:"Top 32 OoM",prize:200000,rounds:["R1","T16","QF","SF","Finală"]},{id:"wsfinals",name:"World Series of Darts Finals",cat:"WS",req:"Top 64 / Card",prize:80000,rounds:["R1","T16","QF","SF","Finală"]},{id:"wgp",name:"World Grand Prix",cat:"MAJOR",req:"Top 32 OoM",prize:120000,rounds:["R1","T16","QF","SF","Finală"]},{id:"eurochamp",name:"European Championship",cat:"MAJOR",req:"ET / Card",prize:120000,rounds:["R1","T16","QF","SF","Finală"]},{id:"grandslam",name:"Grand Slam of Darts",cat:"MAJOR",req:"Top 64 / Card",prize:150000,rounds:["Grupe","T16","QF","SF","Finală"]},{id:"pcfinals",name:"Players Championship Finals",cat:"MAJOR",req:"Tour Card",prize:120000,rounds:["R1","T16","QF","SF","Finală"]},{id:"worlds",name:"World Darts Championship",cat:"WORLDS",req:"Top 64 / Card",prize:500000,rounds:["R1","R2","T16","QF","SF","Finală"]}];
+      const etNames=["Poland Darts Open","European Darts Trophy","Belgian Darts Open","German Darts Grand Prix","European Darts Grand Prix","Austrian Darts Open","International Darts Open","Baltic Sea Darts Open","Slovak Darts Open","European Darts Open","Hungarian Darts Trophy","Czech Darts Open","Flanders Darts Trophy","Swiss Darts Trophy","Dutch Darts Championship"];
+      return[...base,...etNames.map((n,i)=>({id:"et_"+i,name:`ET${i+1}: ${n}`,cat:"ET",req:"Tour Card",prize:30000,rounds:["R1","T16","QF","SF","Finală"]})),...Array.from({length:34},(_,i)=>({id:"pc_"+i,name:`Players Championship ${i+1}`,cat:"PC",req:"Tour Card",prize:15000,rounds:["R1","T16","QF","SF","Finală"]}))].map(e=>({...e,status:e.id==="qschool"?"PENDING":"LOCKED"}));
+    }
+    function initState(){return{season:2026,legs:5,sets:3,me:{id:"me",name:"Tu",region:"EU",hasCard:false,cardExp:null,avg:75,form:0,oom:0,pt:0,visits:0,scored:0,finishes:0,max180:0},players:makePlayers(),cal:makeCal()}}
+    function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.players)&&d.players.length>=256&&Array.isArray(d.cal)?d:null}catch{return null}}
+    function save(){state.legs=+(document.getElementById("legTarget").value||5);state.sets=+(document.getElementById("setTarget").value||3);localStorage.setItem(KEY,JSON.stringify(state))}
+    function ranked(){const all=[{...state.me,isMe:true},...state.players];all.sort((a,b)=>b.oom-a.oom);return all}
+    function myRank(){return ranked().findIndex(p=>p.isMe)+1}
+    function canPlay(ev){if(ev.cat==="QSCHOOL")return!state.me.hasCard;if(ev.req==="Tour Card")return state.me.hasCard;if(ev.req==="Top 32 OoM")return myRank()<=32;if(ev.req==="Top 64 / Card"||ev.req==="ET / Card")return state.me.hasCard||myRank()<=64;return true}
+    function syncCal(){for(const e of state.cal)if(e.status!=="DONE")e.status=canPlay(e)?"READY":"LOCKED"}
+    document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("tab-"+b.dataset.tab).classList.remove("hidden");document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.tab==="players")renderPlayers();if(b.dataset.tab==="career")renderCareer();if(b.dataset.tab==="backup")renderBackup()}));
+    function formLbl(f){return f>0?`▲ +${f}`:f<0?`▼ ${f}`:"— 0"}
+    function renderCareer(){
+      syncCal();document.getElementById("pName").textContent=state.me.name;document.getElementById("pSeason").textContent="Sezon "+state.season;document.getElementById("pForm").textContent="Formă "+formLbl(state.me.form);
+      document.getElementById("legTarget").value=String(state.legs||5);document.getElementById("setTarget").value=String(state.sets||3);
+      const cb=document.getElementById("pCard");cb.textContent=state.me.hasCard?`Card (${state.me.cardExp})`:"Fără Card";cb.className="badge "+(state.me.hasCard?"ok":"no");
+      document.getElementById("sRank").textContent="#"+myRank();document.getElementById("sOom").textContent="£"+state.me.oom.toLocaleString("ro-RO");document.getElementById("sPt").textContent="£"+state.me.pt.toLocaleString("ro-RO");
+      document.getElementById("sAvg").textContent=state.me.visits?(state.me.scored/state.me.visits).toFixed(2):state.me.avg.toFixed(2);
+      const filt=document.getElementById("evFilter").value,list=state.cal.filter(e=>filt==="all"||(filt==="MAJOR"?(e.cat==="MAJOR"||e.cat==="WORLDS"):e.cat===filt)),tb=document.getElementById("calBody");tb.innerHTML="";
+      const next=state.cal.find(e=>e.status==="READY")||null;
+      for(const ev of list){const tr=document.createElement("tr");if(ev.status==="DONE")tr.style.opacity=".55";const act=ev.status==="READY"?`<button class="primary" onclick="startMatch('${ev.id}')">Joacă</button> <button onclick="simEv('${ev.id}')">Sim</button>`:`<span class="badge">${ev.status}</span>`;tr.innerHTML=`<td><strong>${ev.name}</strong></td><td>${ev.cat}</td><td>${ev.req}</td><td>${ev.status}</td><td>${act}</td>`;tb.appendChild(tr)}
+      const box=document.getElementById("evActions");box.innerHTML="";
+      if(next){document.getElementById("evTitle").textContent=next.name;document.getElementById("evInfo").textContent=next.cat==="WORLDS"?`Sets FT${state.sets}`:`Legs FT${state.legs}`;box.innerHTML=`<button class="primary" onclick="startMatch('${next.id}')">Joacă</button><button onclick="simEv('${next.id}')">Simulează</button>`}
+      else{document.getElementById("evTitle").textContent="Final de sezon";document.getElementById("evInfo").textContent="Retenție Tour Card (Top 64)";box.innerHTML=`<button class="gold" onclick="nextSeason()">Sezonul ${state.season+1}</button>`}
+      save();
+    }
+    function renderPlayers(){const q=(document.getElementById("searchP").value||"").toLowerCase(),tf=document.getElementById("tierFilter").value,list=ranked().map(p=>({...p,tier:tierFromAvg(p.avg,p.hasCard)})).filter(p=>(tf==="all"||p.tier===tf)&&p.name.toLowerCase().includes(q));document.getElementById("pCount").textContent=list.length;const tb=document.getElementById("playersBody");tb.innerHTML="";list.forEach((p,i)=>{const tr=document.createElement("tr");if(p.isMe)tr.classList.add("me");if(i===63)tr.classList.add("cut");tr.innerHTML=`<td>${i+1}</td><td>${p.name}</td><td><span class="badge ${p.tier==="S"?"gold":p.tier==="A"?"ok":""}">${p.tier}-Tier</span></td><td>${p.avg}</td><td>${formLbl(p.form)}</td><td>£${p.oom.toLocaleString("ro-RO")}</td>`;tb.appendChild(tr)})}
+    function pickOpp(ev){const pool=ev.cat==="QSCHOOL"?state.players.filter(p=>!p.hasCard):state.players.filter(p=>p.hasCard).slice(0,64);return pool[Math.floor(Math.random()*pool.length)]}
+    function startMatch(id){const ev=state.cal.find(e=>e.id===id);if(!ev)return;const opp=pickOpp(ev),isSets=ev.cat==="WORLDS";match={evId:id,evName:ev.name,evCat:ev.cat,rIdx:0,rounds:ev.rounds,oppId:opp.id,oppName:opp.name,oppAvg:opp.avg,oppForm:opp.form,momentum:0,isSets,targetSets:isSets?state.sets:1,targetLegs:isSets?3:state.legs,pSets:0,bSets:0,pLegs:0,bLegs:0,bullDone:false,starter:"p",turn:"p",pScore:501,bScore:501,turnStart:501,hist:[]};document.getElementById("noMatch").classList.add("hidden");document.getElementById("liveMatch").classList.remove("hidden");updateMatch();switchTabDirect("match")}
+    function switchTabDirect(t){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("tab-"+t).classList.remove("hidden");document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t))}
+    function setBull(c){if(!match)return;const w=c==="auto"?(Math.random()<.5?"p":"b"):c;match.bullDone=true;match.starter=w;match.turn=w;if(w==="b")botTurn();updateMatch()}
+    function quickVisit(v){document.getElementById("manualPts").value=v;submitManual()}
+    function closeLegNow(){if(!match||!match.bullDone||match.turn!=="p")return;applyVisit(match.pScore,true,false)}
+    function submitBust(){applyVisit(0,false,true)}
+    function submitManual(){const v=Number(document.getElementById("manualPts").value),dbl=document.getElementById("manualDbl").checked;if(Number.isNaN(v)||v<0||v>180)return;applyVisit(v,dbl,false);document.getElementById("manualPts").value=""}
+    function applyVisit(pts,dbl,forceBust){if(!match||!match.bullDone||match.turn!=="p")return;match.hist.push({pScore:match.pScore,bScore:match.bScore,pLegs:match.pLegs,bLegs:match.bLegs,pSets:match.pSets,bSets:match.bSets,turnStart:match.turnStart,momentum:match.momentum,visits:state.me.visits,scored:state.me.scored,finishes:state.me.finishes,max180:state.me.max180});const next=match.pScore-pts,isCheckout=next===0&&pts<=170&&!BOGEY.has(pts),bust=forceBust||next<0||next===1||(next===0&&!isCheckout);state.me.visits++;if(bust){match.momentum=Math.max(-3,match.momentum-1);match.pScore=match.turnStart;document.getElementById("mLog").textContent=`BUST (${pts})!`;match.turn="b";botTurn();updateMatch();return}state.me.scored+=pts;if(pts===180){state.me.max180++;match.momentum=Math.min(3,match.momentum+2)}else if(pts>=100)match.momentum=Math.min(3,match.momentum+1);match.pScore=next;if(match.pScore===0){state.me.finishes++;match.pLegs++;state.me.form=Math.min(10,state.me.form+1);document.getElementById("mLog").textContent=`GAME SHOT! Ai închis cu ${pts}.`;afterLeg("p");return}match.turnStart=match.pScore;match.turn="b";botTurn();updateMatch()}
+    function undoVisit(){if(!match||!match.hist.length)return;const h=match.hist.pop();Object.assign(match,{pScore:h.pScore,bScore:h.bScore,pLegs:h.pLegs,bLegs:h.bLegs,pSets:h.pSets,bSets:h.bSets,turnStart:h.turnStart,momentum:h.momentum});Object.assign(state.me,{visits:h.visits,scored:h.scored,finishes:h.finishes,max180:h.max180});match.turn="p";updateMatch()}
+    function botTurn(){if(!match||match.bScore===0)return;const effAvg=Math.max(52,match.oppAvg+match.oppForm*1.5-match.momentum*2);if(match.bScore<=100&&Math.random()<effAvg/170){match.bScore=0;match.bLegs++;match.momentum=Math.max(-3,match.momentum-1);document.getElementById("mLog").textContent=`${match.oppName} a închis leg-ul!`;afterLeg("b");return}const v=Math.min(180,Math.max(0,Math.round(effAvg*(.45+Math.random()*.95)))),nx=match.bScore-v;if(nx>1)match.bScore=nx;match.turn="p"}
+    function afterLeg(w){const m=match;if(m.pLegs>=m.targetLegs||m.bLegs>=m.targetLegs){if(m.isSets){if(m.pLegs>=m.targetLegs)m.pSets++;else m.bSets++;m.pLegs=0;m.bLegs=0}}const over=m.isSets?(m.pSets>=m.targetSets||m.bSets>=m.targetSets):(m.pLegs>=m.targetLegs||m.bLegs>=m.targetLegs);if(over){const won=m.isSets?m.pSets>=m.targetSets:m.pLegs>=m.targetLegs,ev=state.cal.find(e=>e.id===m.evId);if(!won){endEv(ev,false,m.rIdx);return}m.rIdx++;if(m.rIdx>=m.rounds.length){endEv(ev,true,m.rIdx);return}const opp=pickOpp(ev);m.oppId=opp.id;m.oppName=opp.name;m.oppAvg=opp.avg;m.oppForm=opp.form;m.momentum=0;m.pSets=0;m.bSets=0;m.pLegs=0;m.bLegs=0;m.bullDone=false}m.pScore=501;m.bScore=501;m.turnStart=501;m.hist=[];if(m.bullDone){m.starter=m.starter==="p"?"b":"p";m.turn=m.starter;if(m.turn==="b")botTurn()}updateMatch()}
+    function simEv(id){const ev=state.cal.find(e=>e.id===id);if(!ev)return;const eff=state.me.avg+state.me.form*1.5,r=Math.min(ev.rounds.length,Math.floor((eff+Math.random()*38)/28));endEv(ev,r>=ev.rounds.length,r)}
+    function shiftRosterForm(){state.players.forEach(p=>{const delta=Math.round((Math.random()*2-1)*3);p.form=Math.max(-10,Math.min(10,p.form+delta));p.avg=Math.max(52,Math.min(112,p.avg+Math.round(delta*.4)))})}
+    function endEv(ev,won,r){ev.status="DONE";shiftRosterForm();if(ev.cat==="QSCHOOL"){if(won){state.me.hasCard=true;state.me.cardExp=state.season+1;state.me.form=Math.min(10,state.me.form+4);document.getElementById("cLog").textContent="Ai câștigat Tour Card pe 2 ani!"}else{state.me.form=Math.max(-10,state.me.form-2);document.getElementById("cLog").textContent="Q-School încheiat fără card."}}else{const pay=won?ev.prize:Math.round(ev.prize*.08*r);state.me.oom+=pay;if(ev.cat==="PC"||ev.cat==="ET")state.me.pt+=pay;state.me.form=won?Math.min(10,state.me.form+3):Math.max(-10,state.me.form-1);state.me.avg=Math.max(55,Math.min(110,state.me.avg+(won?2:-1)));document.getElementById("cLog").textContent=`${ev.name}: £${pay.toLocaleString("ro-RO")} | Formă ${formLbl(state.me.form)}`}match=null;save();renderCareer();switchTabDirect("career")}
+    function forfeit(){if(match)endEv(state.cal.find(e=>e.id===match.evId),false,match.rIdx)}
+    function nextSeason(){state.me.oom=Math.round(state.me.oom*.5);state.me.pt=0;const rk=myRank();if(state.me.hasCard&&state.season>=state.me.cardExp){if(rk<=64)state.me.cardExp=state.season+1;else{state.me.hasCard=false;state.me.cardExp=null}}state.season++;state.cal=makeCal();save();renderCareer()}
+    function hint(s){if(s<2||s>170||BOGEY.has(s))return"-";return CO[s]||(s<=40&&s%2===0?"D"+(s/2):"Dublu final")}
+    function updateMatch(){if(!match)return;const m=match;document.getElementById("bullCard").classList.toggle("hidden",m.bullDone);document.getElementById("setsP").classList.toggle("hidden",!m.isSets);document.getElementById("setsB").classList.toggle("hidden",!m.isSets);document.getElementById("setsP").textContent="S:"+m.pSets;document.getElementById("setsB").textContent="S:"+m.bSets;document.getElementById("legsP").textContent="L:"+m.pLegs;document.getElementById("legsB").textContent="L:"+m.bLegs;document.getElementById("scoreP").textContent=m.pScore;document.getElementById("scoreB").textContent=m.bScore;document.getElementById("nameB").firstChild.textContent=m.oppName+" ";document.getElementById("infoB").textContent=`${tierFromAvg(m.oppAvg,true)}-Tier • Avg ${m.oppAvg} • Formă ${formLbl(m.oppForm)}`;document.getElementById("hintP").textContent="Checkout: "+hint(m.pScore);document.getElementById("mMeta").textContent=`${m.evName} • ${m.rounds[m.rIdx]||"Finală"} • Momentum ${m.momentum>=0?"+"+m.momentum:m.momentum}`;document.getElementById("dotP").textContent=m.bullDone&&m.turn==="p"?"●":"";document.getElementById("dotB").textContent=m.bullDone&&m.turn==="b"?"●":"";save()}
+    function renderBackup(){document.getElementById("inName").value=state.me.name;document.getElementById("inReg").value=state.me.region;document.getElementById("s180").textContent=state.me.max180;document.getElementById("sFin").textContent=state.me.finishes}
+    function saveProfile(){state.me.name=document.getElementById("inName").value.trim()||"Tu";state.me.region=document.getElementById("inReg").value;save();renderCareer()}
+    function exportJson(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="pdc-career.json";a.click()}
+    function importJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();renderCareer()}catch{}};r.readAsText(f)}
+    function resetAll(){if(!confirm("Reset?"))return;localStorage.removeItem(KEY);state=initState();match=null;renderCareer();switchTabDirect("career")}
+    renderCareer();
+  </script>
+</body>
+</html>
